@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>File Upload</title>
+    <style>
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
+          background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+        }
+
+        .upload-container {
+          background: #fff;
+          padding: 30px 40px;
+          border-radius: 15px;
+          box-shadow: 0px 10px 25px rgba(0,0,0,0.15);
+          text-align: center;
+          width: 350px;
+          transition: transform 0.2s;
+        }
+
+        .upload-container:hover {
+          transform: translateY(-5px);
+        }
+
+        h2 {
+          margin-bottom: 20px;
+          color: #333;
+        }
+
+        input[type="file"] {
+          display: none;
+        }
+
+        label {
+          display: inline-block;
+          padding: 12px 25px;
+          background: #4e73df;
+          color: white;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 14px;
+          transition: background 0.3s ease;
+        }
+
+        label:hover {
+          background: #2e59d9;
+        }
+
+        .file-name {
+          margin-top: 15px;
+          font-size: 14px;
+          color: #555;
+          font-style: italic;
+        }
+
+        button {
+          margin-top: 20px;
+          padding: 12px 25px;
+          border: none;
+          background: #1cc88a;
+          color: white;
+          border-radius: 8px;
+          font-size: 14px;
+          cursor: pointer;
+          transition: background 0.3s ease;
+        }
+
+        button:hover {
+          background: #17a673;
+        }
+
+        .message {
+          margin-top: 20px;
+          font-size: 15px;
+          font-weight: 500;
+        }
+
+        .success {
+          color: #1cc88a;
+        }
+
+        .error {
+          color: #e74a3b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="upload-container">
+    <h2>Upload a File</h2>
+
+    <form id="uploadForm">
+        <input type="file" id="fileInput" name="file" />
+        <label for="fileInput">Choose File</label>
+        <div class="file-name" id="fileName">No file chosen</div>
+        <button type="submit">Upload</button>
+    </form>
+
+    <div class="message" id="message"></div>
+</div>
+
+<script>
+    const fileInput = document.getElementById("fileInput");
+    const fileName = document.getElementById("fileName");
+    const form = document.getElementById("uploadForm");
+    const message = document.getElementById("message");
+
+    fileInput.addEventListener("change", () => {
+      fileName.textContent = fileInput.files.length > 0
+        ? fileInput.files[0].name
+        : "No file chosen";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (fileInput.files.length === 0) {
+        message.textContent = "Please select a file first.";
+        message.className = "message error";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const response = await fetch("/upload-file", {
+          method: "POST",
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result === true) {
+          message.textContent = "✅ File uploaded successfully!";
+          message.className = "message success";
+        } else {
+          message.textContent = "❌ Upload failed. Please try again.";
+          message.className = "message error";
+        }
+      } catch (err) {
+        console.error(err);
+        message.textContent = "⚠️ An error occurred while uploading.";
+        message.className = "message error";
+      }
+    });
+</script>
+</body>
+</html>
